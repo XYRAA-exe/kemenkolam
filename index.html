@@ -1,77 +1,135 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kopasky</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KemenKolam</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>KemenKolam</h1>
-        <p>Kementrian Kopi Malam</p>
-    </header>
+<header>
+  <h1>KemenKolam</h1>
+  <p>Kementrian Kopi Malam</p>
+</header>
 
-    <section>
-        <div class="card">
-            <h2>Tentang Kami</h2>
-            <p>Kami adalah Pemuda Yang Suka Kopi</p>
-        </div>
+<section>
+  <div class="card">
+    <h2>Tentang Kami</h2>
+    <p>Kami adalah Pemuda Yang Suka Kopi</p>
+  </div>
 
-        <div class="card">
-            <h2>Kantor KemenKolam</h2>
-            <ul>
-                <li>Namu Mojokerto</li>
-                <li>Latarmu</li>
-                <li>Doa Ayah</li>
-                <li>Nara Story</li>
-                <li>Darul Jagoo</li>
-                <li>Janji Manis</li>
-            </ul>
-        </div>
+  <div class="card">
+    <h2>Kantor KemenKolam</h2>
+    <ul>
+      <li>Namu Mojokerto</li>
+      <li>Latarmu</li>
+      <li>Doa Ayah</li>
+      <li>Nara Story</li>
+      <li>Darul Jagoo</li>
+      <li>Janji Manis</li>
+    </ul>
+  </div>
 
-    <div class="card">
+  <div class="card">
     <h2>Staff kemenkolam</h2>
     <ul>
-        <li><strong>Napis/bendot</strong></li>
-        <li><strong>Baim</strong></li>
-        <li><strong>Aldi/dedel</strong></li>
-        <li><strong>Lintang</strong></li>
-        <li><strong>joni</strong></li>
+      <li><strong>Napis/bendot</strong></li>
+      <li><strong>Baim</strong></li>
+      <li><strong>Aldi/dedel</strong></li>
+      <li><strong>Lintang</strong></li>
+      <li><strong>joni</strong></li>
     </ul>
-</div>
+  </div>
 
-        <div class="card">
-            <h2>Kontak</h2>
-            <p>info admin</p>
-            <p><strong>WhatsApp:</strong> 08xx-xxxx-xxxx</p>
-            <p><strong>Instagram:</strong> Kemenkolam</p>
-        </div>
-    </section>
+  <div class="card">
+    <h2>Absensi Ngopi Malam Ini</h2>
+    <form id="formAbsen">
+      <input id="nama" placeholder="Nama lu, misal: Baim" required>
+      <select id="tujuan" required>
+        <option value="">-- Voting tujuan ngopi --</option>
+        <option>Namu Mojokerto</option>
+        <option>Latarmu</option>
+        <option>Doa Ayah</option>
+        <option>Nara Story</option>
+        <option>Darul Jagoo</option>
+        <option>Janji Manis</option>
+      </select>
+      <button type="submit">Absen + Voting</button>
+    </form>
+    <p id="status"></p>
+  </div>
 
-    <footer>
-        &copy; 2025 Kemenkolam Profesional. All Rights Reserved.
-    </footer>
-	<script>
-// SCROLL REVEAL
+  <div class="card">
+    <h2>Hasil Voting</h2>
+    <div id="hasilVoting">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h2>Yang Udah Absen</h2>
+    <ul id="listAbsen"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Kontak</h2>
+    <p>info admin</p>
+    <p><strong>WhatsApp:</strong> 08xx-xxxx-xxxx</p>
+    <p><strong>Instagram:</strong> Kemenkolam</p>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 Kemenkolam Profesional. All Rights Reserved.
+</footer>
+
+<script>
 const cards = document.querySelectorAll('.card');
-
 function revealOnScroll() {
-    cards.forEach(card => {
-        const rect = card.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 50) {
-            card.classList.add('reveal');
-        }
-    });
+  cards.forEach(card => {
+    const rect = card.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 50) card.classList.add('reveal');
+  });
 }
-
 window.addEventListener("scroll", revealOnScroll);
 window.addEventListener("load", revealOnScroll);
 
-// TYPING EFFECT UNTUK TITLE
-document.querySelector("h1").classList.add("typing");
-</script>
+const SUPABASE_URL = "https://vovadiinqxvcdreqwxjf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NXbm7XK_nh8yAN9jAIhEGQ_XWNh2_tX";
+const headers = {
+  "apikey": SUPABASE_KEY,
+  "Authorization": "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json"
+};
 
+async function loadData(){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/absensi?select=*&order=created_at.desc", {headers});
+  const data = await res.json();
+
+  document.getElementById("listAbsen").innerHTML =
+    data.map(d => `<li><strong>${d.nama}</strong> → ${d.tujuan}</li>`).join("") || "<li>Belum ada yang absen</li>";
+
+  const hitung = {};
+  data.forEach(d => hitung[d.tujuan] = (hitung[d.tujuan]||0)+1);
+  document.getElementById("hasilVoting").innerHTML =
+    Object.entries(hitung).sort((a,b)=>b[1]-a[1])
+    .map(([tujuan,jumlah]) => `<div><span>${tujuan}</span><strong>${jumlah} suara</strong></div>`).join("") || "Belum ada voting";
+}
+
+document.getElementById("formAbsen").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const nama = document.getElementById("nama").value.trim();
+  const tujuan = document.getElementById("tujuan").value;
+  document.getElementById("status").textContent = "Ngirim...";
+
+  const res = await fetch(SUPABASE_URL + "/rest/v1/absensi", {
+    method:"POST", headers, body: JSON.stringify({nama, tujuan})
+  });
+
+  document.getElementById("status").textContent = res.ok ? "Berhasil absen wok!" : "Gagal, coba lagi";
+  if(res.ok){ e.target.reset(); loadData(); }
+});
+
+loadData();
+</script>
 </body>
 </html>
