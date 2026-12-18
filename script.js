@@ -21,15 +21,29 @@ const headers = {
 };
 
 async function loadData() {
+  const hariIni = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Jakarta"
+  });
+
+  document.getElementById("tanggalHariIni").textContent =
+    new Date().toLocaleDateString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
   const res = await fetch(
-    SUPABASE_URL + "/rest/v1/absensi?select=*&order=created_at.desc",
+    SUPABASE_URL + "/rest/v1/absensi?select=*&order=created_at.desc" +
+    "&created_at=gte." + hariIni + "T00:00:00%2B07:00",
     { headers }
   );
   const data = await res.json();
 
   document.getElementById("listAbsen").innerHTML =
     data.map(d => `<li><strong>${d.nama}</strong> → ${d.tujuan}</li>`).join("")
-    || "<li>Belum ada yang absen</li>";
+    || "<li>Belum ada yang absen hari ini</li>";
 
   const hitung = {};
   data.forEach(d => {
@@ -42,7 +56,7 @@ async function loadData() {
       .map(([tujuan, jumlah]) =>
         `<div><span>${tujuan}</span><strong>${jumlah} suara</strong></div>`
       ).join("")
-    || "Belum ada voting";
+    || "Belum ada voting hari ini";
 }
 
 document.getElementById("formAbsen").addEventListener("submit", async (e) => {
